@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "com.serpent.trim-transparent",
   "version": "1.0.0",
-  "name": "Trim Transparent & White Borders",
+  "name": "裁剪透明边/白边",
   "description": "Crop excess transparent or white borders on all four sides and write the trimmed result back in place, with a visual before/after preview.",
   "locales": {
     "zh-CN": {
