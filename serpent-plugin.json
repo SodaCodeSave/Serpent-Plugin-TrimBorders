@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "id": "com.serpent.trim-transparent",
+  "version": "1.0.0",
+  "name": "Trim Transparent & White Borders",
+  "description": "Crop excess transparent or white borders on all four sides and write the trimmed result back in place, with a visual before/after preview.",
+  "locales": {
+    "zh-CN": {
+      "name": "裁剪透明边/白边",
+      "description": "自动检测并去除图片上下左右的多余透明边框或白边，预览对比后原地覆盖保存。"
+    },
+    "en": {
+      "name": "Trim Transparent & White Borders",
+      "description": "Detect and remove excess transparent or white borders on all four sides, preview the result, and replace the asset in place."
+    }
+  },
+  "author": "SodaCodeSave",
+  "license": "MIT",
+  "repository": "https://github.com/SodaCodeSave/Serpent-Plugin-TrimBorders",
+  "engines": {
+    "serpent": ">=0.1.0 <1.0.0",
+    "pluginApi": 1
+  },
+  "runtime": {
+    "mode": "unrestricted",
+    "entry": "entry/main.js",
+    "instanceScope": "global"
+  },
+  "permissions": [
+    "library.read",
+    "asset.read",
+    "content.read",
+    "content.write",
+    "media.binaries",
+    "storage.read",
+    "ui.dialogs",
+    "ui.notify",
+    "job.manage"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "trim-selection",
+        "title": "裁剪边缘：选中图片"
+      },
+      {
+        "id": "trim-library",
+        "title": "裁剪边缘：扫描整个库"
+      }
+    ],
+    "menus": {
+      "asset": [
+        {
+          "command": "trim-selection",
+          "group": "analysis",
+          "when": "selection.extensions intersects ['png','webp','avif','tif','tiff','gif','jpg','jpeg','jpe','jfif']",
+          "enablement": "library.open && library.writable"
+        }
+      ],
+      "workspace": [
+        {
+          "command": "trim-library",
+          "enablement": "library.open && library.writable"
+        }
+      ]
+    },
+    "inspector": [],
+    "viewerActions": [],
+    "shortcuts": [],
+    "views": [],
+    "settings": [
+      {
+        "id": "border-mode",
+        "title": "边缘检测模式",
+        "description": "选择要去除的多余边缘类型；默认先检测透明边，未发现时自动改扫白边，也可固定为仅白边或两者同时处理。",
+        "type": "select",
+        "default": "transparent",
+        "options": [
+          { "value": "transparent", "label": "仅透明边" },
+          { "value": "white", "label": "仅白边" },
+          { "value": "both", "label": "透明边 + 白边" }
+        ]
+      },
+      {
+        "id": "alpha-threshold",
+        "title": "透明判定阈值",
+        "description": "Alpha 通道值小于等于该值的像素被视为透明；0 表示只裁剪完全透明区域。",
+        "type": "slider",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 255,
+        "step": 1
+      },
+      {
+        "id": "white-threshold",
+        "title": "白边容差",
+        "description": "RGB 三通道均不低于 255-容差 的像素视为白底；0 表示仅纯白，默认 16 可覆盖轻微偏灰的白边。",
+        "type": "slider",
+        "default": 16,
+        "minimum": 0,
+        "maximum": 255,
+        "step": 1
+      },
+      {
+        "id": "padding",
+        "title": "保留边距（像素）",
+        "description": "裁剪框四周额外保留的像素数，避免紧贴内容边缘。",
+        "type": "slider",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 32,
+        "step": 1
+      },
+      {
+        "id": "max-image-bytes",
+        "title": "单张最大体积（MB）",
+        "description": "超过该体积的图片会被跳过，避免内存和 IPC 压力。",
+        "type": "number",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 100,
+        "step": 1
+      },
+      {
+        "id": "workers",
+        "title": "并发解码数",
+        "description": "同时解码图片的子进程数量。",
+        "type": "slider",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 6,
+        "step": 1
+      },
+      {
+        "id": "include-linked",
+        "title": "包含链接资产",
+        "description": "关闭时只处理托管在资源库内的图片。",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "id": "skip-animated",
+        "title": "跳过动图",
+        "description": "开启时跳过 GIF 与动态 WebP，避免破坏动画帧。",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "hooks": [],
+    "dialogs": [
+      {
+        "id": "trim-preview",
+        "title": "边缘裁剪预览",
+        "entry": "entry/ui/preview.html",
+        "width": 1080,
+        "height": 720
+      }
+    ],
+    "jobs": [
+      {
+        "id": "trim",
+        "title": "裁剪透明边/白边",
+        "recovery": "idempotent"
+      }
+    ],
+    "providers": [],
+    "themes": []
+  }
+}
